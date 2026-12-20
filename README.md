@@ -33,7 +33,15 @@ The first part of the equation represents heat supplied by the heater, while the
 
 ### Table 1: Parameters Used in the Water-Heating Simulation
 
-*A potentially unsafe link has been removed*
+| Parameter | Value | Unit | Source |
+|---|---:|---|---|
+| Heater power (P) | 2000 | W | Assumed typical electric kettle power |
+| Water mass (m) | 1.0 | kg | Assumed equivalent to approximately 1 litre |
+| Specific heat capacity (c) | 4186 | J/(kg·°C) | Standard physical property of water |
+| Heat-loss coefficient (k) | 0.002 | s⁻¹ | Assumed for simulation |
+| Room temperature (T_room) | 20 | °C | Assumed room condition |
+| Initial temperature (T_start) | 20 | °C | Assumed starting condition |
+| Simulation duration (t_end) | 600 | seconds | Selected experimental range |
 
 The simulation begins at 20°C and runs for 600 seconds.
 
@@ -49,7 +57,8 @@ The two methods were compared to verify that they produced consistent results.
 
 **Figure 1: Comparison of the Exact Mathematical Formula and Numerical Solver**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="484" alt="image" src="https://github.com/user-attachments/assets/d55de2b1-8bac-40e5-bcd4-6471990c3178" />
+
 
 ### Capstone 2: Training the PINN
 
@@ -68,13 +77,15 @@ The trained model achieved a maximum temperature error of **0.03157°C**, passin
 
 **Figure 2: PINN Training with 200 Checking Points and 3,000 Training Steps**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="455" alt="image" src="https://github.com/user-attachments/assets/6c948e8c-e1ce-4e9d-b0b3-1b4a17c47ed5" />
+
 
 A second experiment used only three checking points. The maximum error increased to **3.888°C**, causing the model to fail the accuracy test.
 
 **Figure 3: PINN Training with Three Checking Points**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="313" alt="image" src="https://github.com/user-attachments/assets/639ae5b9-8845-456d-a6ca-9699f1f55ffa" />
+
 
 ### Capstone 3: Model Comparison and Compression
 
@@ -84,13 +95,21 @@ The example learner was trained using 4, 8, 16, 32 and 64 examples with artifici
 
 ### Table 2: Model Comparison
 
-*A potentially unsafe link has been removed*
+| Model | Examples | Biggest Error (°C) | Size (Parameters) |
+|---|---:|---:|---:|
+| Learns from the law | 0 | **0.03157** | 1,153 |
+| Learns from examples | 4 | 4.351 | 1,153 |
+| Learns from examples | 8 | 3.18 | 1,153 |
+| Learns from examples | 16 | 2.231 | 1,153 |
+| Learns from examples | 32 | 1.866 | 1,153 |
+| Learns from examples | 64 | 1.538 | 1,153 |
 
 The law learner achieved a maximum error of **0.03157°C**, while the example learner trained with 64 examples achieved **1.538°C**.
 
 **Figure 4: Maximum Prediction Error Against Number of Training Examples**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="463" alt="image" src="https://github.com/user-attachments/assets/1dc571f4-3263-4456-89b9-8fc69d573368" />
+
 
 An outside-the-range test was also conducted at 360 seconds.
 
@@ -99,13 +118,23 @@ An outside-the-range test was also conducted at 360 seconds.
 
 **Figure 5: Outside-the-Range Test at 360 Seconds**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="396" alt="image" src="https://github.com/user-attachments/assets/48cf8b58-fe81-48a8-9fd0-b4df15c6f768" />
+
 
 The model was then reduced in size to investigate whether a smaller network could maintain acceptable accuracy.
 
 ### Table 3: Model Size Reduction and Success Test Results
 
-*A potentially unsafe link has been removed*
+| Width | Parameters | Bits per Parameter | Size (Bytes) | Temperature at Check Time (°C) | Success Test |
+|---:|---:|---:|---:|---:|---|
+| 32 | 1,153 | 32 | 4,612 | 127.8 | PASSED |
+| 16 | 321 | 32 | 1,284 | 127.8 | PASSED |
+| 8 | 97 | 32 | 388 | 127.8 | PASSED |
+| 4 | 33 | 32 | 132 | 127.8 | PASSED |
+| 2 | 13 | 32 | 52 | 127.8 | PASSED |
+| 2 | 13 | 16 | 26 | 127.8 | PASSED |
+| **2** | **13** | **8** | **13** | **127.8** | **PASSED** |
+| 2 | 13 | 4 | 6 | 128.4 | NOT YET |
 
 The smallest successful model contained **13 parameters using 8-bit precision**, requiring approximately 13 bytes for parameter storage.
 
@@ -119,21 +148,28 @@ Three tests were performed to evaluate the reliability of the PINN.
 
 ### Table 4: Model Reliability Checks and Results
 
-*A potentially unsafe link has been removed*
+| Check | What Was Tested? | Result | What It Means |
+|---|---|---|---|
+| **1. New time points** | Accuracy at 1,000 additional points | Original error: 0.03169°C; new-point error: 0.03178°C | Model maintains similar accuracy at new times |
+| **2. Increasing temperature** | Predicted heating rate at 2,000 points | **100% passed** | Model follows the expected increasing-temperature behaviour within numerical tolerance |
+| **3. Wrong-law test** | Heater power increased by 20% | 127.8°C vs 149.3°C at 300 seconds; difference approximately 21.6°C | Incorrect assumptions can produce inaccurate predictions despite low training loss |
 
 **Figure 6: Error at the Original 200 Points Compared with 1,000 New Checking Points**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="422" alt="image" src="https://github.com/user-attachments/assets/71b25b6c-54a8-40a9-a9af-35a63495b7dd" />
+
 
 **Figure 7: PINN Physical-Condition Check for Increasing Water Temperature**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="411" alt="image" src="https://github.com/user-attachments/assets/e7a4ec19-3726-45ca-8f8a-03654d42a158" />
+
 
 The physical-condition test achieved a **100% pass rate at 2,000 tested points**.
 
 **Figure 8: Effect of a 20% Heater Power Increase on PINN Temperature Predictions**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="426" alt="image" src="https://github.com/user-attachments/assets/616c842b-142d-4137-a1e4-1e10778d09cf" />
+
 
 At 300 seconds, the original and modified models differed by approximately **21.6°C**, despite achieving similar training losses.
 
@@ -151,7 +187,8 @@ The responses varied considerably, demonstrating that a general-purpose language
 
 **Figure 9: PINN Model Compared with the Language Model**
 
-*A potentially unsafe link has been removed*
+<img width="944" height="408" alt="image" src="https://github.com/user-attachments/assets/9db69ad2-e4bd-4b2b-ba93-ac17cec50ae6" />
+
 
 ## 4. Summary of Results
 
@@ -213,9 +250,12 @@ Future work could include:
 
 ## 9. AI Tools Used
 
-Microsoft Copilot was used to support understanding of the physics equation, Python code, experimental results and report documentation. AI-generated explanations were reviewed against the experimental outputs.
 
+The original project idea was developed independently, with AI assistance used to refine the approach and bring the different parts of the project together.
+Microsoft Copilot was used to support understanding of the physics equation, Python code, experimental results, troubleshooting and report documentation. AI-generated explanations were reviewed against the experimental outputs to ensure accuracy.
 Ollama was used to run Llama 3.2 locally for the language-model comparison.
+However, I remained responsible for running the experiments, checking the results and ensuring that the final report accurately represented my completed work.
+
 
 ## 10. Project Documentation
 
